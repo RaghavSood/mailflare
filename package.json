@@ -11,6 +11,7 @@
     "deploy": "npm run db:bundle && opennextjs-cloudflare build && npm run deploy:worker",
     "deploy:worker": "OPEN_NEXT_DEPLOY=true wrangler deploy",
     "deploy:local": "npm run deploy",
+    "deploy:snowsign": "npm run db:bundle && opennextjs-cloudflare build -c wrangler.snowsign.jsonc && OPEN_NEXT_DEPLOY=true wrangler deploy -c wrangler.snowsign.jsonc",
     "upload": "npm run db:bundle && opennextjs-cloudflare build && OPEN_NEXT_DEPLOY=true wrangler versions upload",
     "preview": "npm run db:bundle && opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv ./cloudflare-env.d.ts",

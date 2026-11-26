@@ -58,6 +58,11 @@ export function getCloudflareAuthHint(errors: CfApiError[]) {
 	return " Verify CF_TOKEN with `curl https://api.cloudflare.com/client/v4/user/tokens/verify -H \"Authorization: Bearer <token>\"`. Use the token secret value without `Bearer`, or use CF_API_KEY plus CF_EMAIL for a Global API Key.";
 }
 
-export function getEmailWorkerName(): string {
-	return "mailflare";
+/**
+ * The Worker that Email Routing rules deliver to. It must be this deployment's
+ * own Worker name, so a second install in the same account sets
+ * CF_EMAIL_WORKER_NAME; otherwise its rules would route mail to the first.
+ */
+export function getEmailWorkerName(env: Pick<CloudflareEnv, "CF_EMAIL_WORKER_NAME">): string {
+	return env.CF_EMAIL_WORKER_NAME?.trim() || "mailflare";
 }

@@ -1,0 +1,119 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// The snowsign.io install: same code, its own Worker, D1, R2 and queues.
+	// Deploy with `npm run deploy:snowsign`; never point it at the mailflare resources.
+	"name": "mailflare-snowsign",
+	"account_id": "c13a00305ae5d9fcba38df70c00246d5",
+	"main": "./worker.ts",
+	"compatibility_date": "2026-05-20",
+	"keep_vars": true,
+	"vars": {
+		// Email Routing rules must target this Worker, not the first install.
+		"CF_EMAIL_WORKER_NAME": "mailflare-snowsign",
+		"APP_URL": "https://mail.snowsign.io",
+	},
+	// Served only on its custom domain; the account has no workers.dev subdomain.
+	"workers_dev": false,
+	"preview_urls": false,
+	"routes": [
+		{ "pattern": "mail.snowsign.io", "custom_domain": true },
+	],
+	"compatibility_flags": [
+		"nodejs_compat",
+		"global_fetch_strictly_public"
+	],
+	"assets": {
+		"binding": "ASSETS",
+		"directory": ".open-next/assets",
+	},
+	"images": {
+		"binding": "IMAGES",
+	},
+	"services": [
+		{
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "mailflare-snowsign",
+		},
+	],
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "REALTIME",
+				"class_name": "RealtimeHub",
+			},
+		],
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": [
+				"RealtimeHub",
+			],
+		},
+	],
+	"triggers": {
+		"crons": ["0 2 * * *"],
+	},
+	"ratelimits": [
+		{
+			"name": "LOGIN_RATE_LIMIT",
+			"namespace_id": "1002",
+			"simple": {
+				"limit": 20,
+				"period": 60,
+			},
+		},
+	],
+	// Smart placement moves the Worker toward D1. Unlike the first install, this
+	// account may not set a placement hint (Cloudflare error 10023).
+	"placement": {
+		"mode": "smart",
+	},
+	"observability": {
+		"enabled": true,
+	},
+	"upload_source_maps": true,
+	"send_email": [
+		{
+			"name": "EMAIL",
+			"remote": false,
+		},
+	],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "mailflare-snowsign",
+			"migrations_dir": "drizzle/migrations","database_id": "9759ba29-173d-4743-af35-f869d7eb20cc",
+		},
+	],
+	"r2_buckets": [
+		{
+			"binding": "BUCKET",
+			"bucket_name": "mailflare-snowsign-raw","preview_bucket_name": "mailflare-snowsign-raw",
+		},
+	],
+	"queues": {
+		"producers": [
+			{
+				"binding": "INBOUND_QUEUE",
+				"queue": "mailflare-snowsign-inbound",
+			},
+			{
+				"binding": "OUTBOUND_QUEUE",
+				"queue": "mailflare-snowsign-outbound",
+			},
+		],
+		"consumers": [
+			{
+				"queue": "mailflare-snowsign-inbound",
+				"max_batch_size": 5,
+				"max_retries": 3,
+			},
+			{
+				"queue": "mailflare-snowsign-outbound",
+				"max_batch_size": 5,
+				"max_retries": 3,
+			},
+		],
+	},
+}

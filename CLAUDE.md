@@ -67,7 +67,9 @@ Both queries filter on `scope`, so any new rule must set it explicitly. `forward
 
 Domain and mailbox management call the Cloudflare API at runtime (`src/lib/cloudflare-api.ts`, `src/lib/domains/`). Adding a domain enables Email Routing DNS and sending subdomains on the zone; creating a mailbox creates a Cloudflare Email Routing rule targeting `CF_EMAIL_WORKER_NAME`; removing a domain cleans those up (`src/lib/domains/cloudflare-cleanup.ts`).
 
-Consequence: `CF_EMAIL_WORKER_NAME`, the deployed Worker `name`, and `services[].service` for `WORKER_SELF_REFERENCE` in `wrangler.jsonc` must all agree. Cloudflare service bindings need a literal name and cannot reference the top-level `name`.
+Consequence: `CF_EMAIL_WORKER_NAME`, the deployed Worker `name`, and `services[].service` for `WORKER_SELF_REFERENCE` in `wrangler.jsonc` must all agree (`getEmailWorkerName` reads the `CF_EMAIL_WORKER_NAME` var and defaults to `mailflare`). Cloudflare service bindings need a literal name and cannot reference the top-level `name`.
+
+There are two production installs of this one codebase, kept fully separate: `wrangler.jsonc` (Worker `mailflare`, personal account) deployed by `npm run deploy`, and `wrangler.snowsign.jsonc` (Worker `mailflare-snowsign` at mail.snowsign.io, Snow Digital account, its own D1/R2/queues) deployed by `npm run deploy:snowsign`. Each config pins its `account_id`, which overrides `CLOUDFLARE_ACCOUNT_ID`, so any wrangler command for the second install needs `-c wrangler.snowsign.jsonc` (including `d1`, `r2`, `queues` and `secret`), or it acts on the first.
 
 Auth is `CF_TOKEN` (preferred) or the legacy `CF_EMAIL` + `CF_API_KEY` pair.
 
