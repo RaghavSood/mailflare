@@ -133,11 +133,11 @@ Mailbox authorization is separate from user role and goes through `src/lib/mailb
 
 `messages.status` is a free-text column driving the folder views: `received` (inbox), `sent`, `draft`, `spam`, `trash`, `archived`. Orthogonal to that are `starred`, `snoozedUntil`, and `folderId` (user-created folders in the `folders` table). A "folder" route under `src/app/(dashboard)/` is usually a status filter, not a table.
 
-### Licensing gates branding
+### Branding
 
-Pro/Team keys are validated against Paymug (`src/lib/licenses/`); only a one-way key hash is stored. Without an active license the app falls back to the default name, icon, and favicon, and custom branding is unavailable. `getLicenseEntitlements` is the gate.
+There is no license gating: custom branding, account management, forwarding and shared mailboxes are always available (admin-only where the role says so). The `license_settings` table is left over from the removed Paymug licensing and is no longer read; it stays in the schema and backups only because dropping it would need a migration.
 
-Branding carries into the installed v2 app. Without custom branding v2 links the static `/manifest.webmanifest` and icons; with it, `brandingHead` (`src/lib/branding/install-utils.ts`) points at `/api/branding/manifest` and `/api/branding/icon/<192|512|maskable-512|apple-touch>`, versioned by `app_settings.updated_at`. Neither runtime can resize images, so the admin branding page renders those PNGs with a canvas (`install-icons.ts`) and the API checks each one's IHDR size; the icon routes always answer, falling back to the packaged file of the same size. v2 pages and push notices read branding through `getCachedBranding` (15 s per isolate), because the license lookup upserts.
+Branding carries into the installed v2 app. Without custom branding v2 links the static `/manifest.webmanifest` and icons; with it, `brandingHead` (`src/lib/branding/install-utils.ts`) points at `/api/branding/manifest` and `/api/branding/icon/<192|512|maskable-512|apple-touch>`, versioned by `app_settings.updated_at`. Neither runtime can resize images, so the admin branding page renders those PNGs with a canvas (`install-icons.ts`) and the API checks each one's IHDR size; the icon routes always answer, falling back to the packaged file of the same size. v2 pages and push notices read branding through `getCachedBranding` (15 s per isolate), so a page render does not query the settings row each time.
 
 ### Self-update
 

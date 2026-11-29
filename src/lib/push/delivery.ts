@@ -117,7 +117,7 @@ export async function enqueuePushNotifications(env: PushEnv, userIds: string[], 
 	return recipients;
 }
 
-/** A licensed custom icon for the notice; the service worker shows the packaged one otherwise. */
+/** The custom icon for the notice; the service worker shows the packaged one otherwise. */
 async function getPushIcon(env: PushEnv): Promise<string | null> {
 	try {
 		return pushNotificationIcon(await getCachedBranding(env));

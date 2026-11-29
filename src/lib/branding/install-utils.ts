@@ -6,17 +6,16 @@ export const BRANDED_MANIFEST_URL = "/api/branding/manifest";
 export const MANIFEST_CONTENT_TYPE = "application/manifest+json";
 const IMMUTABLE = "public, max-age=31536000, immutable";
 
-/** What an unlicensed installation shows: the static manifest and icons. */
+/** What an uncustomised installation shows: the static manifest and icons. */
 export const PACKAGED_BRANDING: Branding = {
 	appName: DEFAULT_APP_NAME,
 	hasCustomIcon: false,
-	canCustomizeBranding: false,
 	version: null,
 };
 
 /**
- * The install icons, each with the static file that stands in for it without
- * a license or before an admin has uploaded the resized copies. The admin
+ * The install icons, each with the static file that stands in for it before
+ * an admin has uploaded the resized copies. The admin
  * branding page renders every variant in the browser (Workers cannot resize
  * images), and the API refuses a PNG whose header disagrees with `size`.
  */
@@ -42,9 +41,9 @@ export function brandingVersion(updatedAt: Date | number | null | undefined): st
 	return Number.isFinite(time) ? String(Math.floor(time / 1000)) : null;
 }
 
-/** Whether the install differs from the static files at all. Unlicensed installs never do. */
+/** Whether the install differs from the static files at all. */
 export function hasCustomInstallBranding(branding: Branding): boolean {
-	return branding.canCustomizeBranding && (branding.appName !== DEFAULT_APP_NAME || branding.hasCustomIcon);
+	return branding.appName !== DEFAULT_APP_NAME || branding.hasCustomIcon;
 }
 
 function withVersion(path: string, version: string | null): string {
@@ -53,7 +52,7 @@ function withVersion(path: string, version: string | null): string {
 
 /** Where one install icon is fetched from: the branding route when there is a custom icon, else the static file. */
 export function installIconUrl(branding: Branding, variant: InstallIconVariant): string {
-	if (!branding.canCustomizeBranding || !branding.hasCustomIcon) return variant.staticPath;
+	if (!branding.hasCustomIcon) return variant.staticPath;
 	return withVersion(`/api/branding/icon/${variant.id}`, branding.version);
 }
 
@@ -108,7 +107,7 @@ export function brandingHead(branding: Branding): BrandingHead {
 
 /** The icon a push notification shows, or null to keep the service worker's default. */
 export function pushNotificationIcon(branding: Branding): string | null {
-	return branding.canCustomizeBranding && branding.hasCustomIcon ? installIconUrl(branding, variantById("192")) : null;
+	return branding.hasCustomIcon ? installIconUrl(branding, variantById("192")) : null;
 }
 
 /** Versioned icon URLs never change content, so browsers may keep them; unversioned ones revalidate. */

@@ -433,7 +433,7 @@ test("each kind of cached entry keeps only its most recent ones", async () => {
 	assert.ok(!after.includes("/v2/inbox/msg_6"), "the oldest goes");
 });
 
-test("a push shows the licensed custom icon the server sends, and the packaged icon otherwise", async () => {
+test("a push shows the custom icon the server sends, and the packaged icon otherwise", async () => {
 	const worker = loadWorker();
 	const shown = [];
 	worker.self.registration.showNotification = async (title, options) => { shown.push(options.icon); };

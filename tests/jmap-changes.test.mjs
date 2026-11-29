@@ -351,11 +351,11 @@ test("a read-only bundle reads the change-log sequence and the accessible mailbo
 	});
 	const sequenceReads = statements.filter((sql) => /max\("?seq"?\) from "?jmap_change_log"?/i.test(sql));
 	assert.equal(sequenceReads.length, 1, `expected one sequence read, got:\n${sequenceReads.join("\n")}`);
-	// The access lookup is the owned-mailboxes join plus the license check; both run once for the request.
+	// The access lookup is the owned-mailboxes join plus the shared-mailboxes join; both run once for the request.
 	const mailboxReads = statements.filter((sql) => /from "?mailboxes"? inner join "?domains"?/i.test(sql));
-	const licenseReads = statements.filter((sql) => /from "?license_settings"?/i.test(sql));
+	const sharedReads = statements.filter((sql) => /from "?mailbox_access"? inner join "?mailboxes"?/i.test(sql));
 	assert.equal(mailboxReads.length, 1, `expected one accessible-mailboxes read, got ${mailboxReads.length}`);
-	assert.equal(licenseReads.length, 1, `expected one license read, got ${licenseReads.length}`);
+	assert.equal(sharedReads.length, 1, `expected one shared-mailboxes read, got ${sharedReads.length}`);
 });
 
 test("a shared context still sees a mailbox added between requests", async () => {

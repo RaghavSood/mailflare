@@ -7,7 +7,6 @@ import { ComposeProvider } from "@/components/compose/compose-context";
 import { FloatingComposer } from "@/components/compose/floating-composer";
 import { MailboxProvider } from "@/components/mailbox-provider";
 import { MailboxSelector } from "@/components/mailbox-selector";
-import { LicenseIndicator } from "@/components/license-indicator";
 import { AdminNav } from "@/components/admin-nav";
 import { SidebarDrawer, SidebarMenuButton } from "@/components/sidebar-drawer";
 import { SidebarProvider } from "@/components/sidebar-state";
@@ -33,7 +32,6 @@ export default function DashboardLayout({
                 <SidebarMenuButton />
               </header>
               <span className="fixed top-2 right-4 flex items-center gap-4 max-md:top-1.5 max-md:right-3 max-md:z-30">
-                <LicenseIndicator />
                 <MailboxSelector />
               </span>
               <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-tl-3xl px-6 py-10 scrollbar-gutter-stable max-md:px-4 max-md:py-6 lg:px-12">

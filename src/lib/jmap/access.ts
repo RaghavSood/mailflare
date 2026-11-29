@@ -10,8 +10,8 @@ import type { AccessibleMailbox, JmapContext } from "./types";
  * Memoized for the request: the set of accessible mailboxes changes only
  * through the dashboard (creating, disabling or sharing a mailbox), never
  * through a JMAP method, so every handler in a request may share one lookup.
- * The owned-mailboxes query, the license check and (with sharing enabled)
- * the shared-mailboxes query otherwise ran once per method.
+ * The owned-mailboxes and shared-mailboxes queries otherwise ran once per
+ * method.
  */
 export function listJmapMailboxes(ctx: JmapContext): Promise<AccessibleMailbox[]> {
 	return memoize(ctx, "mailboxes", async () => {

@@ -377,7 +377,7 @@ describe("sendable addresses for Identity/get", () => {
 			"sales@example.io", "sales@example.com", "sales@example.org", "sales@example.net", "deals@example.com",
 		]);
 		assert.equal(result.list[0].name, "Support");
-		// The owned-mailboxes join and license check, then the five address queries — none per mailbox.
+		// The owned- and shared-mailboxes joins, then the five address queries — none per mailbox.
 		const addressQueries = statements.filter((sql) => /from "(domains|mailbox_aliases|mailboxes)"/.test(sql) && !/inner join "domains" on "mailboxes"/.test(sql));
 		assert.equal(addressQueries.length, 5, addressQueries.join("\n"));
 	});

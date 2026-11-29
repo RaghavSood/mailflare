@@ -618,6 +618,8 @@ export const appSettings = sqliteTable("app_settings", {
 		.$defaultFn(() => new Date()),
 });
 
+// Left from the removed license gating and no longer read; kept so the schema
+// matches applied migrations and backups.
 export const licenseSettings = sqliteTable("license_settings", {
 	id: text("id").primaryKey(),
 	instanceId: text("instance_id").notNull().unique(),

@@ -37,21 +37,20 @@ await build({
 
 const m = await import(pathToFileURL(join(outDir, "entry.mjs")).href);
 
-const licensed = (overrides = {}) => ({ appName: "Mailflare", hasCustomIcon: false, canCustomizeBranding: true, version: "1760000000", ...overrides });
+const saved = (overrides = {}) => ({ appName: "Mailflare", hasCustomIcon: false, version: "1760000000", ...overrides });
 const publicFile = (path) => readFile(join(root, "public", path));
 
 test("without custom branding the manifest is exactly the static file", async () => {
 	const staticManifest = JSON.parse(await readFile(join(root, "public/manifest.webmanifest"), "utf8"));
 	assert.deepEqual(m.buildWebAppManifest(m.PACKAGED_BRANDING), staticManifest);
-	// Licensed but nothing customised, and unlicensed with leftover settings, are the packaged app too.
-	assert.deepEqual(m.buildWebAppManifest(licensed()), staticManifest);
-	assert.deepEqual(m.buildWebAppManifest({ appName: "Acme", hasCustomIcon: true, canCustomizeBranding: false, version: null }), staticManifest);
+	// Saved settings that customise nothing are the packaged app too.
+	assert.deepEqual(m.buildWebAppManifest(saved()), staticManifest);
 	assert.equal(m.hasCustomInstallBranding(m.PACKAGED_BRANDING), false);
 });
 
 test("a custom name and icon change only the name and the versioned icon URLs", async () => {
 	const staticManifest = JSON.parse(await readFile(join(root, "public/manifest.webmanifest"), "utf8"));
-	const manifest = m.buildWebAppManifest(licensed({ appName: "Acme Mail", hasCustomIcon: true }));
+	const manifest = m.buildWebAppManifest(saved({ appName: "Acme Mail", hasCustomIcon: true }));
 	assert.equal(manifest.name, "Acme Mail");
 	assert.equal(manifest.short_name, "Acme Mail");
 	assert.deepEqual(manifest.icons.map((icon) => `${icon.src} ${icon.sizes} ${icon.purpose}`), [
@@ -64,7 +63,7 @@ test("a custom name and icon change only the name and the versioned icon URLs", 
 	assert.deepEqual(withoutBrand(manifest), withoutBrand(staticManifest));
 
 	// A custom name with no icon keeps the packaged icon files.
-	const nameOnly = m.buildWebAppManifest(licensed({ appName: "Acme Mail" }));
+	const nameOnly = m.buildWebAppManifest(saved({ appName: "Acme Mail" }));
 	assert.equal(nameOnly.name, "Acme Mail");
 	assert.deepEqual(nameOnly.icons, staticManifest.icons);
 });
@@ -77,14 +76,14 @@ test("v2 head links: static files unless the install is custom-branded", () => {
 		favicon: "/favicon.ico",
 		brandIcon: null,
 	});
-	assert.deepEqual(m.brandingHead(licensed({ appName: "Acme" })), {
+	assert.deepEqual(m.brandingHead(saved({ appName: "Acme" })), {
 		appName: "Acme",
 		manifest: "/api/branding/manifest?v=1760000000",
 		appleTouchIcon: "/apple-touch-icon.png",
 		favicon: "/favicon.ico",
 		brandIcon: null,
 	});
-	assert.deepEqual(m.brandingHead(licensed({ appName: "Acme", hasCustomIcon: true })), {
+	assert.deepEqual(m.brandingHead(saved({ appName: "Acme", hasCustomIcon: true })), {
 		appName: "Acme",
 		manifest: "/api/branding/manifest?v=1760000000",
 		appleTouchIcon: "/api/branding/icon/apple-touch?v=1760000000",
@@ -93,11 +92,10 @@ test("v2 head links: static files unless the install is custom-branded", () => {
 	});
 });
 
-test("push notices carry the custom icon only when licensed with one", () => {
+test("push notices carry the custom icon only when there is one", () => {
 	assert.equal(m.pushNotificationIcon(m.PACKAGED_BRANDING), null);
-	assert.equal(m.pushNotificationIcon(licensed({ appName: "Acme" })), null);
-	assert.equal(m.pushNotificationIcon({ ...licensed({ hasCustomIcon: true }), canCustomizeBranding: false }), null);
-	assert.equal(m.pushNotificationIcon(licensed({ hasCustomIcon: true })), "/api/branding/icon/192?v=1760000000");
+	assert.equal(m.pushNotificationIcon(saved({ appName: "Acme" })), null);
+	assert.equal(m.pushNotificationIcon(saved({ hasCustomIcon: true })), "/api/branding/icon/192?v=1760000000");
 });
 
 test("icon route decisions: known variants only, versioned URLs are immutable", () => {
@@ -166,7 +164,7 @@ test("uploaded install icons: all or none, PNGs of exactly their size", async ()
 	assert.deepEqual(Object.keys(result.icons), ["icon192", "icon512", "iconMaskable512", "appleTouchIcon"]);
 });
 
-test("v2 pages use the static manifest without a license and the branded one with it", () => {
+test("v2 pages use the static manifest without custom branding and the branded one with it", () => {
 	const nav = { counts: { inbox: 0, spam: 0, drafts: 0 }, folders: [], active: { view: "inbox", folderId: null } };
 	const base = {
 		user: { id: "u1", email: "a@b.c", name: "A" },
@@ -179,7 +177,7 @@ test("v2 pages use the static manifest without a license and the branded one wit
 	};
 	const page = (ctx) => String(m.renderPage(ctx, { title: "Inbox", main: m.html`<main id="main"></main>`, nav }));
 
-	for (const branding of [undefined, null, m.PACKAGED_BRANDING, { appName: "Acme", hasCustomIcon: true, canCustomizeBranding: false, version: null }]) {
+	for (const branding of [undefined, null, m.PACKAGED_BRANDING, saved()]) {
 		const out = page({ ...base, branding });
 		assert.match(out, /<link rel="manifest" href="\/manifest\.webmanifest">/);
 		assert.match(out, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png">/);
@@ -189,7 +187,7 @@ test("v2 pages use the static manifest without a license and the branded one wit
 		assert.match(out, /<span class="brand-mark">/);
 	}
 
-	const out = page({ ...base, branding: licensed({ appName: "Acme <Mail>", hasCustomIcon: true }) });
+	const out = page({ ...base, branding: saved({ appName: "Acme <Mail>", hasCustomIcon: true }) });
 	assert.match(out, /<link rel="manifest" href="\/api\/branding\/manifest\?v=1760000000">/);
 	assert.match(out, /<link rel="apple-touch-icon" href="\/api\/branding\/icon\/apple-touch\?v=1760000000">/);
 	assert.match(out, /<link rel="icon" href="\/api\/branding\/icon\/192\?v=1760000000">/);

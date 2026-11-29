@@ -74,7 +74,7 @@ export type V2Context = {
 	htmx: boolean;
 	/** VAPID_PUBLIC_KEY when Web Push is configured, for the page to subscribe with. */
 	vapidPublicKey: string | null;
-	/** Licensed custom name and icon; absent renders the packaged Mailflare branding. */
+	/** Custom name and icon; absent renders the packaged Mailflare branding. */
 	branding?: Branding | null;
 };
 

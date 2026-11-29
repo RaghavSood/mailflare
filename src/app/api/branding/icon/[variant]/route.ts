@@ -8,9 +8,9 @@ export const revalidate = 0;
 
 /**
  * One install icon (192, 512, maskable-512, apple-touch). Always an image of
- * the declared size: the uploaded copy when licensed, otherwise the packaged
- * file it replaces, so a lapsed license or an icon saved before install icons
- * existed never breaks an installed app.
+ * the declared size: the uploaded copy when there is one, otherwise the
+ * packaged file it replaces, so an icon saved before install icons existed
+ * never breaks an installed app.
  */
 export async function GET(request: Request, { params }: InstallIconRouteParams) {
 	const variant = findInstallIconVariant((await params).variant);
@@ -24,7 +24,7 @@ export async function GET(request: Request, { params }: InstallIconRouteParams) 
 	};
 
 	const branding = await getCachedBranding(env);
-	if (branding.canCustomizeBranding && branding.hasCustomIcon) {
+	if (branding.hasCustomIcon) {
 		try {
 			const object = await env.BUCKET.get(installIconObjectKey(variant));
 			if (object) return new Response(object.body, { headers });

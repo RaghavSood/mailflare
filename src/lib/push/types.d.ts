@@ -4,7 +4,7 @@ export type PushNotificationPayload = {
 	from: string;
 	fromName: string | null;
 	subject: string | null;
-	/** A same-origin path to the licensed custom icon; absent shows the packaged icon. */
+	/** A same-origin path to the custom icon; absent shows the packaged icon. */
 	icon?: string;
 };
 

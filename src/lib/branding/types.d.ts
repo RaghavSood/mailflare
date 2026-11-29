@@ -1,8 +1,7 @@
 export type Branding = {
 	appName: string;
 	hasCustomIcon: boolean;
-	canCustomizeBranding: boolean;
-	/** Changes whenever the branding is saved; null without a license. Used as `?v=` on icon and manifest URLs. */
+	/** Changes whenever the branding is saved; null before the first save. Used as `?v=` on icon and manifest URLs. */
 	version: string | null;
 };
 

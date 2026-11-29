@@ -1,7 +1,6 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { mailboxAccess, mailboxes } from "@/db/schema";
-import { isTeamMailboxSharingEnabled } from "@/lib/mailboxes/access-utils";
 import { enqueuePushNotifications } from "@/lib/push/delivery";
 import { buildPushNotification } from "@/lib/push/push-utils";
 import type { NewMessageNotification } from "./types";
@@ -38,7 +37,7 @@ export async function getMailboxNotificationUserIds(
 		.from(mailboxes)
 		.where(eq(mailboxes.id, mailboxId))
 		.limit(1);
-	const sharedUserIds = mailbox?.type === "shared" && await isTeamMailboxSharingEnabled(db)
+	const sharedUserIds = mailbox?.type === "shared"
 		? (await db
 			.select({ userId: mailboxAccess.userId })
 			.from(mailboxAccess)

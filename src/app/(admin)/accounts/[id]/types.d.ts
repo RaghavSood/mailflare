@@ -6,7 +6,6 @@ export type ManagedAccount = {
 	disabled: boolean;
 	canManageMailboxes: boolean;
 	forwardingEmail: string | null;
-	canForwardEmail: boolean;
 	hasAvatar: boolean;
 	/** Only ever set client-side when an admin types a new password; never returned by the API. */
 	newPassword?: string;

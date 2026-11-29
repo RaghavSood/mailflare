@@ -98,7 +98,7 @@ function themeIcon(theme: V2Context["theme"]): Html {
 	return icon(theme === "dark" ? "moon" : theme === "light" ? "sun" : "monitor");
 }
 
-/** The licensed custom icon fills the mark; the packaged mark is the mail glyph on the accent colour. */
+/** The custom icon fills the mark; the packaged mark is the mail glyph on the accent colour. */
 function brandMark(customIcon: string | null): Html {
 	return customIcon
 		? html`<img class="brand-mark" src="${customIcon}" alt="" width="34" height="34" style="background:none;object-fit:contain">`
