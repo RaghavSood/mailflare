@@ -352,8 +352,8 @@ export function ComposeForm({
 				0,
 			);
 
-		if (nextCount > 10) {
-			setToast({ type: "error", message: "A message can include at most 10 attachments" });
+		if (nextCount > 20) {
+			setToast({ type: "error", message: "A message can include at most 20 attachments" });
 			return;
 		}
 		if (nextFiles.some((file) => file.size > 10 * 1024 * 1024)) {
